@@ -1,0 +1,31 @@
+let color_tilts = {
+  "r" = 0, 0 = "r",
+  "o" = 1, 1 = "o",
+  "y" = 2, 2 = "y",
+  "g" = 3, 3 = "g",
+  "b" = 4, 4 = "b",
+  "v" = 5, 5 = "v",
+}
+
+fn get_best(input, c) do
+  for i in 0..6 do
+    let xc = color_tilts[(color_tilts[c] - i + 6) % 6]
+    match input:index_of(xc)
+    | :undef => continue
+    | n => return n
+  end
+end
+
+fn rearrange(input) do
+  let new = {"r"}
+  while input:len() > 0 do
+    let i = get_best(input, new:last())
+    new:push(input[i])
+    input = input[..i] ~ input[i + 1..]
+  end
+  print(new[1..]:join())
+end
+
+loop match input()
+  | {:err, e} => break
+  | {:ok, v} => rearrange(v)

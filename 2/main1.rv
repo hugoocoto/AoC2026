@@ -1,0 +1,18 @@
+let color_tilts = {
+  "r" = 0, "o" = 1, "y" = 2, "g" = 3, "b" = 4, "v" = 5,
+}
+
+fn run(input) do
+  let dist = 0;
+  for x in input do
+    let next_dist = dist // 6 * 6 + color_tilts[x]
+    while (dist >= next_dist) next_dist += 6
+    dist = next_dist
+  end
+  print("input", input, "distance", dist)
+end
+
+loop
+  match input()
+  | {:err, e} => break
+  | {:ok, v} => run(v)
