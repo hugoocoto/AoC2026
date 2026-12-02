@@ -1,0 +1,30 @@
+let counter = {}
+
+loop/l do
+  let n = match input()
+  | {:err, e} => break/l
+  | {:ok, v} => number(v)?
+
+  counter[n] = match counter[n]
+  | :undef => 1
+  | a => a + 1
+end
+
+
+let result = 1
+
+for _ in 0..3 do
+  let max = {v = 999}
+  for k in counter:keys() do
+    let v = counter[k]
+    if v < max.v do
+      max.k = k;
+      max.v = v;
+    end
+  end
+  print(max)
+  result *= max.k
+  counter[max.k] = 999
+end
+
+print("result:", result)

@@ -1,0 +1,23 @@
+let counter = {}
+let result = 1
+
+loop do
+  let n = match input()
+  | {:err, _} => break
+  | {:ok, v} => number(v)?
+
+  counter[n] = match counter[n]
+  | :undef => 1
+  | a => a + 1
+end
+
+for _ in 0..3 do
+  let max = {v = 0, k = 0}
+  for k, v in counter:values() do
+    if (v > max.v) max = {k = k, v = v}
+  end
+  result *= max.k
+  counter[max.k] = 0
+end
+
+print("result:", result)
