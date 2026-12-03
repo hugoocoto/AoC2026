@@ -1,0 +1,49 @@
+fn map_is_tree(map, c, r)
+  :true
+    and c >= 0 and c < map.cols
+    and r >= 0 and r < map.rows
+    and map[r][c] == "#"
+
+fn get_squares_from_corner(map, c, r) do
+  if (not map_is_tree(map, c, r)) return 0;
+
+  let counter = 0
+  for ci in c..map.cols do
+    for ri in r..map.rows do
+      let dc = ci - c
+      let dr = ri - r
+      if (ci == c and ri == r) continue
+      if (dr <= 0 or dc < 0) continue
+      if (not map_is_tree(map, ci, ri)) continue
+      if (not map_is_tree(map, c - dr, r + dc)) continue
+      if (not map_is_tree(map, c + dc - dr, r + dc + dr)) continue
+      counter += 1
+    end
+  end
+
+  return counter
+end
+
+fn read_map() -> Table<String> do
+  let map: Table<String> = {rows = 0, cols = 0}
+  loop
+    match input()
+    | {:err, e} => break
+    | {:ok, v} => do
+      map.rows += 1
+      map.cols = v:len()  # Lazy approach
+      map:push(v)
+    end
+  map
+end
+
+let map = read_map()
+let counter = 0
+print(map)
+for c in 0..map.cols do
+  for r in 0..map.rows do
+    counter += get_squares_from_corner(map, c, r)
+  end
+end
+
+print("Squares", counter)

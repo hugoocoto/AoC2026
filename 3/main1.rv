@@ -1,0 +1,38 @@
+fn get_squares_from_corner(map: Table<String>, x: int, y: int) -> Bool do
+  if (map[x][y] == ".") return 0
+
+  let counter = 0
+  let iend = math.min(map.cols - x, map.rows - y)
+  for i in 1..iend do
+    if (map[x + i][y] == ".") continue
+    if (map[x][y + i] == ".") continue
+    if (map[x + i][y + i] == ".") continue
+    counter += 1
+  end
+
+  return counter
+end
+
+fn read_map() -> Table<String> do
+  let map: Table<String> = {rows = 0, cols = 0}
+  loop
+    match input()
+    | {:err, e} => break
+    | {:ok, v} => do
+      map.rows += 1
+      map.cols = v:len()  # Lazy approach
+      map:push(v)
+    end
+  map
+end
+
+let map = read_map()
+let counter = 0
+print(map)
+for x in 0..map.cols do
+  for y in 0..map.rows do
+    counter += get_squares_from_corner(map, x, y)
+  end
+end
+
+print("Squares", counter)
