@@ -1,0 +1,115 @@
+fn oct(n) do
+  let m = 0
+  let place = 1
+  while n > 0 do
+    m += (n % 8) * place
+    place *= 10
+    n = n // 8
+  end
+  m
+end
+
+fn apply(results, op) do
+  let num = 0;
+
+  match op
+
+  | n when number?(number(n) orelse "") => results
+      |> _:copy()
+      |> _:map(fn(x) number(string(x)?~ (string(n)?))?)
+      |> _:collect()
+
+  | n when number?(number(n[1..]) orelse "") => do
+    match n[0]
+    | "*" => results
+      |> _:copy()
+      |> _:map(fn(x) x * number(n[1..])?)
+      |> _:collect()
+
+    | "/" => results
+      |> _:copy()
+      |> _:map(fn(x) x // number(n[1..])?)
+      |> _:collect()
+
+    | _ => panic("Not implemented")
+  end
+
+  | n when n:has?("->") => do
+    let index = n:index_of("->")
+    let old = n[..index]
+    let new = n[index + 2..]
+    results
+      |> _:copy()
+      |> _:map(fn(x) number(string(x)?:replace(old, new))?)
+      |> _:collect()
+  end
+
+  |"oct" => results
+    |> _:copy()
+    |> _:map(fn(x) oct(x))
+    |> _:collect()
+
+  |"bksp" => results
+    |> _:copy()
+    |> _:map(fn(x) x // 10)
+    |> _:collect()
+
+  | _ => panic("unhandled case")
+end
+
+fn process(input) do
+  let results = {0}
+
+  loop/l do
+    let unmerged = {}
+    for s in input do
+      let r = apply(results, s)
+        :filter(fn (x) x <= 9999)
+        :sort()
+        :unique()
+        :collect()
+      unmerged = unmerged
+        :copy()
+        :merge(r)
+        :sort()
+        :unique()
+        :collect()
+    end
+
+    let rlen = results:len()
+
+    results = results
+      :copy()
+      :merge(unmerged)
+      :sort()
+      :unique()
+      :collect()
+
+    print("New numbers", results:len() - rlen)
+    print("  Total", results:len(), "sum", results:reduce(fn(x, y) x + y, 0))
+
+    if rlen == results:len() do
+      break/l
+    end
+  end
+
+  let x = results:reduce(fn(x, y) x + y, 0)
+  print("results", results)
+  print("after apply all", results:len(), x)
+  x
+end
+
+fn parse(v) do
+  v
+    |> _:split(" ")
+    |> _:map(fn(x) x[1..x:len() - 1])
+    |> _:collect()
+end
+
+
+let counter = 0;
+loop match input()
+  | {:err, e} => break
+  | {:ok, v} => counter += process(parse(v))
+
+print("Total", counter)
