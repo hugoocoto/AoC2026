@@ -1,0 +1,42 @@
+fn verify(input, substring) do
+  # print("verify", input, "with", substring)
+  for i in 0..substring:len()..input:len() do
+    for j in 0..substring:len() do
+      if i + j >= input:len() do break end
+
+      if substring[j] == "?" do
+        substring = substring[..j] ~ input[i + j] ~ substring[j + 1..]
+        continue
+      end
+
+      match input[i + j]
+      | "?" => continue
+      | substring[j] => continue
+      | _ => do
+        # print("  ", "!! Not match", input[i + j], "and", substring[j])
+        return :false
+      end
+    end
+  end
+  print("  ", "Solution:", substring)
+  return :true
+end
+
+fn process(input) do
+  print("INPUT:", input)
+
+  let solution_len = 1
+
+  while not verify(input, input[0..solution_len]) do
+    solution_len += 1
+  end
+
+  print("  ", "Size:", solution_len)
+  return solution_len
+end
+
+let counter = 0;
+loop match input()
+  | {:err, e} => break
+  | {:ok, v} => counter += process(v)
+print("Total", counter)
