@@ -1,0 +1,86 @@
+# I have to build the matrix for this exercise
+# revo doesn't have matrix
+# maybe not
+
+
+# 1: matriz of x,y = 1 if x -> y
+# 2: calc square size size (sqrt(n))
+# 3: get two nodes with just 2 connection
+# calc the node in common that both reach in
+#   (n-1)*2 steps
+
+fn get_list_of_numbers(csv) do
+  let numbers = {}
+  let start = 0
+  loop do
+    match csv[start..]:index_of(",")
+    | v when number?(v) => do
+      numbers:push(number(csv[start..start + v])?)
+      start += v + 1
+    end
+    | _ => break
+  end
+  numbers:push(number(csv[start..])?)
+end
+
+fn add_connection(conn) do
+  let index0 = conn:index_of("-")
+  let from = number(conn[..index0])?
+  let to = get_list_of_numbers(conn[index0 + 1..])
+  {from = from, to = to}
+end
+
+let matrix = {}
+
+fn get_nodes_with_less_than_four_connections() do
+  let n = {}
+  for k in matrix:keys() do
+    if (matrix[k] != :undef and matrix[k]:len() < 4) n:push(k)
+  end
+  n
+end
+
+fn remove_nodes(nodes) do
+  for n in nodes do
+    for m in matrix[n] do
+      matrix[m]:remove(matrix[m]:index_of(n))
+    end
+    matrix[n] = :undef
+  end
+end
+
+fn build_matrix(conn) do
+  for i in 0..conn.to:len() do
+    if (matrix[conn.from] == :undef) matrix[conn.from] = {}
+    if (matrix[conn.to[i]] == :undef) matrix[conn.to[i]] = {}
+    matrix[conn.from]:push(conn.to[i])
+    matrix[conn.to[i]]:push(conn.from)
+  end
+  matrix
+end
+
+loop match input()
+  | {:err, e} => break
+  | {:ok, v} => add_connection(v)
+    |> build_matrix()
+
+let deep = 0
+loop do
+  let nodes = get_nodes_with_less_than_four_connections()
+  if nodes:len() <= 1 do
+    print("Solution:", nodes)
+    break
+  end
+
+  if nodes:has?(2026) do
+    print("nodes has 2026. Deep:", deep)
+    break
+  end
+
+  if (nodes:has?(1)) print("nodes has 1. Deep:", deep)
+  if (nodes:has?(2)) print("nodes has 2. Deep:", deep)
+  if (nodes:has?(3)) print("nodes has 3. Deep:", deep)
+
+  remove_nodes(nodes)
+  deep += 1
+end
